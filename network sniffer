@@ -1,0 +1,39 @@
+from scapy.all import sniff, IP, TCP, UDP, Raw
+
+def analyze_packet(packet):
+    print("\n========== PACKET CAPTURED ==========")
+
+    # IP Layer
+    if IP in packet:
+        ip = packet[IP]
+        print(f"Source IP      : {ip.src}")
+        print(f"Destination IP : {ip.dst}")
+        print(f"Protocol (No.) : {ip.proto}")
+
+    # TCP Layer
+    if TCP in packet:
+        tcp = packet[TCP]
+        print("Protocol       : TCP")
+        print(f"Source Port    : {tcp.sport}")
+        print(f"Destination Port: {tcp.dport}")
+
+    # UDP Layer
+    elif UDP in packet:
+        udp = packet[UDP]
+        print("Protocol       : UDP")
+        print(f"Source Port     : {udp.sport}")
+        print(f"Destination Port: {udp.dport}")
+
+    # Payload
+    if Raw in packet:
+        print("Payload Data   :")
+        data = packet[Raw].load
+        try:
+            print(data.decode(errors="ignore"))
+        except:
+            print(data)
+    else:
+        print("Payload        : No payload found")
+
+print("🔍 Starting Packet Capture... Press CTRL+C to stop.\n")
+sniff(prn=analyze_packet, store=False)
